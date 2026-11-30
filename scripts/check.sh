@@ -7,7 +7,5 @@ cargo build --workspace --locked
 cargo build --workspace --locked --target wasm32-unknown-unknown
 cargo run --locked -p app-core --example bootstrap
 if [[ "${IDLE_CHECK_NATIVE_BINDINGS:-true}" == true ]]; then
-    bash scripts/build-bindings.sh
-    swift run --package-path dist/native SwiftSmoke
-    bash scripts/smoke-kotlin.sh
+    bash scripts/check-native-bindings.sh
 fi

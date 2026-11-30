@@ -50,7 +50,10 @@ permissions:
 jobs:
   dependencies:
     name: Preflight and dependencies
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.IDLE_LINUX_RUNNER || github.event_name != 'pull_request' && (vars.IDLE_BACKGROUND_RUNNER || 'idle-background-linux-x64') || 'ubuntu-24.04' }}
+    runs-on: &linux_ci >-
+      ${{ !inputs.revision && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository ||
+           github.ref_type == 'branch' && contains(fromJSON('["push","workflow_dispatch","schedule"]'), github.event_name))
+          && vars.IDLE_LINUX_RUNNER || vars.IDLE_HOSTED_LINUX_RUNNER }}
     defaults:
       run:
         working-directory: app-core
@@ -114,9 +117,9 @@ jobs:
   check:
     needs: dependencies
     env:
-      IDLE_CHECK_NATIVE_BINDINGS: ${{ needs.dependencies.outputs.native_bindings }}
+      IDLE_CHECK_NATIVE_BINDINGS: 'false'
       IDLE_RELEASE_INPUTS: ${{ github.workspace }}/../release-inputs/released-dependencies.json
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.IDLE_LINUX_RUNNER || github.event_name != 'pull_request' && (vars.IDLE_BACKGROUND_RUNNER || 'idle-background-linux-x64') || 'ubuntu-24.04' }}
+    runs-on: *linux_ci
     defaults:
       run:
         working-directory: app-core
@@ -138,6 +141,7 @@ jobs:
       - name: Restore this build's dependency selection
         run: python3 scripts/release_dependencies.py restore
       - uses: Swatinem/rust-cache@v2
+        if: runner.environment == 'github-hosted'
         with:
           workspaces: "app-core -> target"
       - name: Install cargo-deny
@@ -145,44 +149,50 @@ jobs:
         with:
           tool: cargo-deny@0.20.2
           fallback: none
+      - run: bash scripts/check.sh
+
+  native_bindings:
+    name: Swift and Kotlin bindings
+    needs: dependencies
+    if: needs.dependencies.outputs.native_bindings == 'true'
+    runs-on: ${{ vars.IDLE_HOSTED_LINUX_RUNNER }}
+    env:
+      IDLE_RELEASE_INPUTS: ${{ github.workspace }}/../release-inputs/released-dependencies.json
+    defaults:
+      run:
+        working-directory: app-core
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app-core
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.97.0
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.dependencies.outputs.artifact_id }}
+          path: ${{ github.workspace }}/../release-inputs
+      - run: python3 scripts/release_dependencies.py restore
       - uses: actions/setup-java@v6
-        if: needs.dependencies.outputs.native_bindings == 'true'
         with:
           distribution: temurin
           java-version: '21'
       - name: Install Kotlin
-        if: needs.dependencies.outputs.native_bindings == 'true'
         run: |
           curl --fail --location --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.2.0/kotlin-compiler-2.2.0.zip --output "$RUNNER_TEMP/kotlin-compiler.zip"
           echo "1adb6f1a5845ba0aa5a59e412e44c8e405236b957de1a9683619f1dca3b16932  $RUNNER_TEMP/kotlin-compiler.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/kotlin-compiler.zip" -d "$RUNNER_TEMP/kotlin"
           echo "$RUNNER_TEMP/kotlin/kotlinc/bin" >> "$GITHUB_PATH"
       - name: Import Swift signing keys
-        if: needs.dependencies.outputs.native_bindings == 'true'
         run: |
           curl --fail --silent --show-error --location --compressed --retry 3 https://swift.org/keys/all-keys.asc --output "$RUNNER_TEMP/swift-signing-keys.asc"
           gpg --batch --import "$RUNNER_TEMP/swift-signing-keys.asc"
-      - name: Prepare persistent Swift installation
-        if: ${{ needs.dependencies.outputs.native_bindings == 'true' && runner.environment == 'self-hosted' }}
-        run: |
-          swift_home="$RUNNER_TOOL_CACHE/swiftly-home"
-          swift_bin="$RUNNER_TOOL_CACHE/swiftly-bin"
-          mkdir -p "$swift_home" "$swift_bin"
-          echo "SWIFTLY_HOME_DIR=$swift_home" >> "$GITHUB_ENV"
-          echo "SWIFTLY_BIN_DIR=$swift_bin" >> "$GITHUB_ENV"
-          echo "$swift_bin" >> "$GITHUB_PATH"
-          for marker in "$RUNNER_TOOL_CACHE"/swiftly/*/*.complete; do
-            [[ -f "$marker" ]] || continue
-            if [[ ! -x "${marker%.complete}/swiftly" ]]; then
-              rm -- "$marker"
-            fi
-          done
       - uses: swift-actions/setup-swift@v3
-        if: needs.dependencies.outputs.native_bindings == 'true'
         with:
           swift-version: '6.2.4'
       - name: Install BoltFFI
-        if: needs.dependencies.outputs.native_bindings == 'true'
         run: |
           boltffi_dir="$RUNNER_TOOL_CACHE/boltffi/0.31.0"
           if [[ "$("$boltffi_dir/boltffi" --version 2>/dev/null || true)" != 'boltffi 0.31.0' ]]; then
@@ -195,7 +205,7 @@ jobs:
           fi
           test "$("$boltffi_dir/boltffi" --version)" = 'boltffi 0.31.0'
           echo "$boltffi_dir" >> "$GITHUB_PATH"
-      - run: bash scripts/check.sh
+      - run: bash scripts/check-native-bindings.sh
 
   consumers:
     needs: dependencies
@@ -203,7 +213,7 @@ jobs:
     env:
       IDLE_RELEASE_INPUTS: ${{ github.workspace }}/../release-inputs/released-dependencies.json
     name: Extension compatibility
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.IDLE_LINUX_RUNNER || github.event_name != 'pull_request' && (vars.IDLE_BACKGROUND_RUNNER || 'idle-background-linux-x64') || 'ubuntu-24.04' }}
+    runs-on: *linux_ci
     defaults:
       run:
         working-directory: app-core
@@ -224,6 +234,7 @@ jobs:
       - name: Restore this build's dependency selection
         run: python3 scripts/release_dependencies.py restore
       - uses: Swatinem/rust-cache@v2
+        if: runner.environment == 'github-hosted'
         with:
           workspaces: "app-core -> target"
       - run: bash scripts/check-consumers.sh vscode-extension
@@ -258,8 +269,8 @@ jobs:
   required:
     name: CI required
     if: always()
-    needs: [dependencies, check, consumers, windows_dependencies]
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.IDLE_LINUX_RUNNER || github.event_name != 'pull_request' && (vars.IDLE_BACKGROUND_RUNNER || 'idle-background-linux-x64') || 'ubuntu-24.04' }}
+    needs: [dependencies, check, native_bindings, consumers, windows_dependencies]
+    runs-on: *linux_ci
     permissions:
       contents: read
       actions: read
@@ -267,6 +278,7 @@ jobs:
       - name: Require successful selected checks
         env:
           NEEDS: ${{ toJSON(needs) }}
+          SELECTED_NATIVE_BINDINGS: ${{ needs.dependencies.outputs.native_bindings }}
           SELECTED_WINDOWS_DEPENDENCIES: ${{ needs.dependencies.outputs.windows_dependencies }}
           SELECTED_CONSUMERS: ${{ needs.dependencies.outputs.consumers }}
         run: |
