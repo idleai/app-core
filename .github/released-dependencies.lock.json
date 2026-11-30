@@ -5,8 +5,8 @@
         "vscode-extension": {
           "package": "idle-vscode-webview",
           "repository": "idleai/vscode-extension",
-          "sha256": "8f4c7934b76681fd06ae82d961ad3746d80d45ba8e706cb240f19c238819f6d6",
-          "tag": "idle-vscode-webview-v0.2.3",
+          "sha256": "09048175673d9f47da0ab0c0375c0ca073526a86a3b01f429a575aac62ed1550",
+          "tag": "idle-vscode-webview-v0.2.5",
           "version": ">=0.1.0, <1.0.0"
         }
       },
