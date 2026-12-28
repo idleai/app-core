@@ -25,7 +25,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "app-core"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "bincode",
  "crux_core",
@@ -867,9 +867,9 @@ checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
 [[package]]
 name = "idle-history"
-version = "0.7.2"
+version = "0.7.3"
 source = "sparse+https://raw.githubusercontent.com/idleai/host-tools/cargo-index/"
-checksum = "09f2ab1091559a5957c7271c5364b4a9ba14d1a6e83b53619247ad599e839b0e"
+checksum = "5d19b81ed8ef4008071ff90b120753c988e7fbb48cf473830ddf6e453cae7ad9"
 dependencies = [
  "editchain-core",
  "facet",
@@ -880,9 +880,9 @@ dependencies = [
 
 [[package]]
 name = "idle-history-native"
-version = "0.7.2"
+version = "0.7.3"
 source = "sparse+https://raw.githubusercontent.com/idleai/host-tools/cargo-index/"
-checksum = "750d7f40507de670cc50abab6c50d72091199aba30072729de57cadafb370f5d"
+checksum = "07a0976b78098124bc0df3fcfe37a0e76c5e4833a45c036530741a6fe3d2f60d"
 dependencies = [
  "editchain-core",
  "editchain-engine",
@@ -893,9 +893,9 @@ dependencies = [
 
 [[package]]
 name = "idle-protocol"
-version = "0.7.2"
+version = "0.7.3"
 source = "sparse+https://raw.githubusercontent.com/idleai/host-tools/cargo-index/"
-checksum = "d1a42da6b988a736918f02a01a6eaf05231a31ba7b679596c9ee1a0b1aece6fe"
+checksum = "8a9f339178b320e095963b092f5809e3b9d7c2f74f753f5e09fc04e123f25e79"
 dependencies = [
  "facet",
  "serde",
