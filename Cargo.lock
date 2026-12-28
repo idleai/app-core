@@ -25,7 +25,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "app-core"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "bincode",
  "crux_core",
@@ -376,9 +376,9 @@ dependencies = [
 
 [[package]]
 name = "editchain-core"
-version = "0.1.9"
+version = "0.1.10"
 source = "sparse+https://raw.githubusercontent.com/idleai/editchain/cargo-index/"
-checksum = "3c5b1ff6f0571b451ebd19248352bb0310cb06af92e01a49a9bdbcdedef08d75"
+checksum = "d791781f88cdf26e454924d28da89ab26e6e6e0cb0d3e97806bba0da9a5e8c7d"
 dependencies = [
  "blake3",
  "serde",
@@ -386,9 +386,9 @@ dependencies = [
 
 [[package]]
 name = "editchain-engine"
-version = "0.1.9"
+version = "0.1.10"
 source = "sparse+https://raw.githubusercontent.com/idleai/editchain/cargo-index/"
-checksum = "3f458ad7a44c0d2203f19b519798ccb95d96a9bf3f0df2aee82c3c787f16b081"
+checksum = "42933cfdcffc9bfb9e7200fdffb1809c22926aabc405de78432cdfe11c56a78a"
 dependencies = [
  "blake3",
  "editchain-core",
@@ -399,9 +399,9 @@ dependencies = [
 
 [[package]]
 name = "editchain-index"
-version = "0.1.9"
+version = "0.1.10"
 source = "sparse+https://raw.githubusercontent.com/idleai/editchain/cargo-index/"
-checksum = "8e5abfbb3440e8b1c27aa452d3edad20648ec733770aaa569ab8b56b7999f20e"
+checksum = "0f45853b9f1a82c658dae7943dd70634ee487eb35329993c58db8f4c0493a4cf"
 dependencies = [
  "editchain-core",
  "editchain-index-pages",
@@ -411,9 +411,9 @@ dependencies = [
 
 [[package]]
 name = "editchain-index-pages"
-version = "0.1.9"
+version = "0.1.10"
 source = "sparse+https://raw.githubusercontent.com/idleai/editchain/cargo-index/"
-checksum = "bb26e52860e1cc74973a565fc78225db386e9c771f2888211f027e33c0bd7553"
+checksum = "4fc3dec91368725c704506d929a69cf3e21e7765584c95b795727166abce5490"
 dependencies = [
  "blake3",
  "ciborium",
@@ -422,9 +422,9 @@ dependencies = [
 
 [[package]]
 name = "editchain-store"
-version = "0.1.9"
+version = "0.1.10"
 source = "sparse+https://raw.githubusercontent.com/idleai/editchain/cargo-index/"
-checksum = "c38f9e881b89b2ab34a2f32dddacf002312ce77baa5602f7f7fe771b43c5015f"
+checksum = "043c3626e275c3bcac631c419427b37b3f281d413cd7fb0aeadf2176cb708c82"
 dependencies = [
  "blake3",
  "crc",
@@ -867,9 +867,9 @@ checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
 [[package]]
 name = "idle-history"
-version = "0.7.1"
+version = "0.7.2"
 source = "sparse+https://raw.githubusercontent.com/idleai/host-tools/cargo-index/"
-checksum = "e9b5915c95a703fe54d44b23ab02569eab0f8adcca6461de61375f47ad67eb5a"
+checksum = "09f2ab1091559a5957c7271c5364b4a9ba14d1a6e83b53619247ad599e839b0e"
 dependencies = [
  "editchain-core",
  "facet",
@@ -880,9 +880,9 @@ dependencies = [
 
 [[package]]
 name = "idle-history-native"
-version = "0.7.1"
+version = "0.7.2"
 source = "sparse+https://raw.githubusercontent.com/idleai/host-tools/cargo-index/"
-checksum = "a86aeaab19494718a39ce6b213f46917438e9c9e2f800ebab7fa0687ac9d5213"
+checksum = "750d7f40507de670cc50abab6c50d72091199aba30072729de57cadafb370f5d"
 dependencies = [
  "editchain-core",
  "editchain-engine",
@@ -893,9 +893,9 @@ dependencies = [
 
 [[package]]
 name = "idle-protocol"
-version = "0.7.1"
+version = "0.7.2"
 source = "sparse+https://raw.githubusercontent.com/idleai/host-tools/cargo-index/"
-checksum = "736d6fac4e95ba5c660f0b85b12840363a921497253ca65ee3e4b3ae774b08ea"
+checksum = "d1a42da6b988a736918f02a01a6eaf05231a31ba7b679596c9ee1a0b1aece6fe"
 dependencies = [
  "facet",
  "serde",
