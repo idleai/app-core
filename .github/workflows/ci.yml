@@ -156,7 +156,7 @@ jobs:
     name: Swift and Kotlin bindings
     needs: dependencies
     if: needs.dependencies.outputs.native_bindings == 'true'
-    runs-on: ${{ vars.IDLE_HOSTED_LINUX_RUNNER }}
+    runs-on: *linux_ci
     env:
       IDLE_RELEASE_INPUTS: ${{ github.workspace }}/../release-inputs/released-dependencies.json
     defaults:
@@ -176,24 +176,41 @@ jobs:
           artifact-ids: ${{ needs.dependencies.outputs.artifact_id }}
           path: ${{ github.workspace }}/../release-inputs
       - run: python3 scripts/release_dependencies.py restore
+      - name: Use the local bindings toolchain
+        if: runner.environment == 'self-hosted'
+        run: |
+          tools="${IDLE_BINDINGS_TOOLS:?Missing runner bindings toolchain}"
+          export JAVA_HOME="$tools/jdk"
+          export PATH="$tools/swift/usr/bin:$tools/kotlinc/bin:$JAVA_HOME/bin:$tools/bin:$PATH"
+          swift --version | grep -F 'Swift version 6.2.4 '
+          kotlinc -version 2>&1 | grep -F 'kotlinc-jvm 2.2.0 '
+          javac -version | grep -E '^javac 21([.]|$)'
+          test "$(boltffi --version)" = 'boltffi 0.31.0'
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          printf '%s\n' "$tools/swift/usr/bin" "$tools/kotlinc/bin" "$JAVA_HOME/bin" "$tools/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-java@v6
+        if: runner.environment == 'github-hosted'
         with:
           distribution: temurin
           java-version: '21'
       - name: Install Kotlin
+        if: runner.environment == 'github-hosted'
         run: |
           curl --fail --location --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.2.0/kotlin-compiler-2.2.0.zip --output "$RUNNER_TEMP/kotlin-compiler.zip"
           echo "1adb6f1a5845ba0aa5a59e412e44c8e405236b957de1a9683619f1dca3b16932  $RUNNER_TEMP/kotlin-compiler.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/kotlin-compiler.zip" -d "$RUNNER_TEMP/kotlin"
           echo "$RUNNER_TEMP/kotlin/kotlinc/bin" >> "$GITHUB_PATH"
       - name: Import Swift signing keys
+        if: runner.environment == 'github-hosted'
         run: |
           curl --fail --silent --show-error --location --compressed --retry 3 https://swift.org/keys/all-keys.asc --output "$RUNNER_TEMP/swift-signing-keys.asc"
           gpg --batch --import "$RUNNER_TEMP/swift-signing-keys.asc"
       - uses: swift-actions/setup-swift@v3
+        if: runner.environment == 'github-hosted'
         with:
           swift-version: '6.2.4'
       - name: Install BoltFFI
+        if: runner.environment == 'github-hosted'
         run: |
           boltffi_dir="$RUNNER_TOOL_CACHE/boltffi/0.31.0"
           if [[ "$("$boltffi_dir/boltffi" --version 2>/dev/null || true)" != 'boltffi 0.31.0' ]]; then
